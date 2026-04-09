@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+:root {
+  --atarim-purple: #6d5df3;
+  --atarim-purple-dark: #3a2ac9;
+  --atarim-violet: #8522f5;
+  --atarim-pink-grad: #9c27b0;
+  --atarim-orange: #ff9800;
+  --atarim-navy: #051f54;
+  --atarim-dark: #ffffff;
+  --atarim-card: #f8f9fc;
+  --atarim-border: #d7dbe8;
+  --atarim-text-primary: #1f2937;
+  --atarim-text-muted: #5f6b85;
+  --atarim-green: #61a229;
+  --atarim-red: #e94560;
+  --atarim-amber: #ff9800;
+}
+
+* {
+  border-color: var(--atarim-border);
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  background: #f2f4f9;
+  color: var(--atarim-text-primary);
+}
+
+.atarim-card {
+  background: var(--atarim-dark);
+  border: 1px solid var(--atarim-border);
+}
+
+.atarim-gradient {
+  background: linear-gradient(312deg, #9c27b0 0%, #ff9800 100%);
+}
