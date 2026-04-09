@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { DEFAULT_DATA } from "@/lib/defaultData";
 import { AtarimDataModel } from "@/types/atarim";
 
 interface DataContextShape {
@@ -37,9 +38,14 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         if (payload.ok && payload.data) {
           setDataState(payload.data);
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload.data));
+        } else {
+          setDataState(DEFAULT_DATA);
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
         }
       } catch {
-        // Ignore and keep upload flow available as fallback.
+        // On hosted environments where local XLSX path is unavailable, use bundled demo dataset.
+        setDataState(DEFAULT_DATA);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
       } finally {
         setIsReady(true);
       }
