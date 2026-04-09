@@ -30,22 +30,41 @@ export default function PLPage() {
             </tr>
           </thead>
           <tbody>
-            {data.pl.map((row) => {
+            {data.pl.map((row, index) => {
+              const prevSection = index > 0 ? data.pl[index - 1].section : null;
+              const startsNewSection = prevSection !== row.section;
               const isPercentRow = !!row.isMargin || row.label.includes("%");
               const totalRaw = months.reduce((acc, m) => acc + Number(row.monthly[m] ?? 0), 0);
               const total = isPercentRow ? totalRaw / Math.max(months.length, 1) : totalRaw;
+              const isKeyRow =
+                row.isHighlight ||
+                row.isSubtotal ||
+                row.label.toLowerCase() === "total revenue" ||
+                row.label.toLowerCase().includes("gross profit") ||
+                row.label.toLowerCase().includes("ebitda") ||
+                row.label.toLowerCase().includes("net profit");
               return (
-                <tr key={`${row.section}-${row.label}`} className="hover:bg-[rgba(109,93,243,0.08)]">
-                  <td className={`p-3 ${row.isSubtotal ? "font-semibold" : ""}`}>{row.label}</td>
+                <tr
+                  key={`${row.section}-${row.label}`}
+                  className={`hover:bg-[rgba(109,93,243,0.08)] border-b border-[var(--atarim-border)]/60 ${
+                    startsNewSection ? "border-t-2 border-t-[var(--atarim-border)]" : ""
+                  } ${isKeyRow ? "bg-[rgba(109,93,243,0.05)]" : ""}`}
+                >
+                  <td className={`p-3 ${isKeyRow ? "font-semibold text-[#1f2a44]" : ""}`}>{row.label}</td>
                   {months.map((m) => {
                     const value = Number(row.monthly[m] ?? 0);
                     return (
-                      <td key={m} className={`p-3 text-right ${value < 0 ? "text-[var(--atarim-red)]" : ""}`}>
+                      <td
+                        key={m}
+                        className={`p-3 text-right ${
+                          value < 0 ? "text-[var(--atarim-red)]" : ""
+                        } ${isKeyRow ? "font-semibold text-[#1f2a44]" : ""}`}
+                      >
                         {formatCell(value, isPercentRow)}
                       </td>
                     );
                   })}
-                  <td className="bg-[rgba(109,93,243,0.08)] p-3 text-right font-semibold">{formatCell(total, isPercentRow)}</td>
+                  <td className="bg-[rgba(109,93,243,0.12)] p-3 text-right font-semibold text-[#1f2a44]">{formatCell(total, isPercentRow)}</td>
                 </tr>
               );
             })}
