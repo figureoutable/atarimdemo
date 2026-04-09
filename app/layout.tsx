@@ -9,6 +9,11 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--fon
 export const metadata: Metadata = {
   title: "Atarim Finance Dashboard",
   description: "Internal financial reporting dashboard for Atarim",
+  icons: {
+    icon: "/icon.png",
+    shortcut: "/icon.png",
+    apple: "/icon.png",
+  },
 };
 
 export default function RootLayout({
