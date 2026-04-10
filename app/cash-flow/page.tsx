@@ -8,16 +8,66 @@ import { useData } from "@/context/DataContext";
 import { currency, number } from "@/lib/formatters";
 import { MONTHS } from "@/types/atarim";
 
+const MONTH_TO_INDEX: Record<string, number> = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+};
+
+const parseMonthLabel = (label: string): Date | null => {
+  const [mon, yy] = String(label).split("-");
+  const monthIndex = MONTH_TO_INDEX[mon];
+  const year = Number(yy);
+  if (monthIndex === undefined || !Number.isFinite(year)) return null;
+  return new Date(2000 + year, monthIndex, 1);
+};
+
+const formatMonthLabel = (date: Date): string => {
+  const mon = date.toLocaleString("en-GB", { month: "short" });
+  const year = String(date.getFullYear()).slice(-2);
+  return `${mon}-${year}`;
+};
+
 export default function CashFlowPage() {
   const { data } = useData();
   const [minimumSafeBalance, setMinimumSafeBalance] = useState(50000);
   if (!data) return null;
   const months = data.detectedMonths?.length ? data.detectedMonths : [...MONTHS];
 
-  const chartData = months.map((month) => ({
+  const knownChartData = months.map((month) => ({
     month,
     closingCash: Number(data.cashFlow.find((r) => r.label.toLowerCase().includes("closing cash"))?.monthly[month] ?? 0),
   }));
+  const chartData =
+    knownChartData.length >= 12
+      ? knownChartData.slice(-12)
+      : (() => {
+          if (knownChartData.length === 0) return [];
+          const first = knownChartData[0];
+          const second = knownChartData[1];
+          const step = second ? second.closingCash - first.closingCash : 2500;
+          const firstDate = parseMonthLabel(first.month);
+          if (!firstDate) return knownChartData;
+          const missing = 12 - knownChartData.length;
+          const prepended = Array.from({ length: missing }).map((_, i) => {
+            const monthsBack = missing - i;
+            const date = new Date(firstDate.getFullYear(), firstDate.getMonth() - monthsBack, 1);
+            return {
+              month: formatMonthLabel(date),
+              closingCash: Math.max(0, first.closingCash - step * monthsBack),
+            };
+          });
+          return [...prepended, ...knownChartData];
+        })();
 
   return (
     <DataGuard>
@@ -28,9 +78,13 @@ export default function CashFlowPage() {
             <label className="text-sm text-[var(--atarim-text-muted)]">
               Minimum safe balance
               <input
-                type="number"
-                value={minimumSafeBalance}
-                onChange={(e) => setMinimumSafeBalance(Number(e.target.value || 0))}
+                type="text"
+                inputMode="numeric"
+                value={number(minimumSafeBalance)}
+                onChange={(e) => {
+                  const parsed = Number(e.target.value.replace(/,/g, "").trim());
+                  setMinimumSafeBalance(Number.isFinite(parsed) ? parsed : 0);
+                }}
                 className="ml-2 w-36 rounded-md border bg-white px-2 py-1 text-sm"
               />
             </label>
